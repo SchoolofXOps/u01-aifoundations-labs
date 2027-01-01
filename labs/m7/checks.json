@@ -1,0 +1,12 @@
+{
+  "checks": [
+    {
+      "id": "no-core-lab",
+      "describe": "Module 7 has no core lab: nothing to run. This check only confirms the lab page exists, because the worksheet is optional.",
+      "run": "test -f site/docs/m7-types-of-ai-agents-agent-frameworks-and-agent-skills/lab.md",
+      "assert": { "exit": 0 },
+      "weight": 1,
+      "hint": "site/docs/m7-types-of-ai-agents-agent-frameworks-and-agent-skills/lab.md should exist; the module has an optional worksheet only."
+    }
+  ]
+}

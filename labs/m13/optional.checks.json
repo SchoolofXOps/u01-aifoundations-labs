@@ -1,0 +1,504 @@
+{
+  "checks": [
+    {
+      "id": "worksheet-has-no-commands",
+      "describe": "The optional worksheet is paper only. The lab page holds no fenced code block.",
+      "run": "grep -c '^```' site/docs/m13-keeping-up-with-ai/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "The worksheet must stay free of commands and installs; find a fenced block in lab.md and remove it."
+    },
+    {
+      "id": "worksheet-optional-heading-is-the-configs",
+      "describe": "The optional section keeps the heading from course.config.json exactly.",
+      "run": "grep -c -x -F '## Optional: Final challenge: design an AI application that replaces employee laptops' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "The heading must read exactly as lab_optional_intent in course.config.json, after '## Optional: '."
+    },
+    {
+      "id": "worksheet-has-four-parts",
+      "describe": "The worksheet has parts A to D, each in bold at the start of a paragraph.",
+      "run": "grep -c -E '^\\*\\*Part [A-D]\\.' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 1,
+      "hint": "lab.md needs Part A (rows 1 to 3), B (rows 4 to 7), C (rows 8 and 9) and D (apply the rules and compare), each starting a paragraph with **Part X."
+    },
+    {
+      "id": "worksheet-part-times-add-up",
+      "describe": "The times of parts A to D add up to 35 minutes, which with the 5 minutes of reading is the 40 minutes the page promises.",
+      "run": "grep -o -E '^\\*\\*Part [A-D]\\. [^(]*\\(about [0-9]+ minutes?\\)' site/docs/m13-keeping-up-with-ai/lab.md | grep -o -E '[0-9]+ minutes?' | awk '{s+=$1} END{print s}'",
+      "assert": {
+        "matches": "^35$"
+      },
+      "weight": 1,
+      "hint": "The minutes in the headings of parts A to D must add up to 35 (5, 14, 4 and 12)."
+    },
+    {
+      "id": "worksheet-time-line-says-40",
+      "describe": "The Time line says the worksheet takes about 40 minutes, including reading, with the same parts, that part A alone with the reading is about 10, and that a slow reader should allow up to 55.",
+      "run": "grep -c -F 'takes about 40 minutes, including reading: 5 to read, 5 for part A, 14 for part B, 4 for part C and 12 for part D. Part A alone, with the reading, is about 10 minutes. A slow reader should allow up to 55.' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Keep the Time line and the part headings in step: 5 + 5 + 14 + 4 + 12 = 40, and reading plus part A is 10."
+    },
+    {
+      "id": "worksheet-has-milestone-and-time-lines",
+      "describe": "The page opens with a Milestone line and a Time line.",
+      "run": "grep -c -E '^\\*\\*(Milestone|Time):\\*\\*' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^2$"
+      },
+      "weight": 1,
+      "hint": "lab.md needs a **Milestone:** line and a **Time:** line near the top."
+    },
+    {
+      "id": "worksheet-has-six-numbered-rules",
+      "describe": "The six rules for the sheet sit between their lead line and the brief, numbered 1 to 6.",
+      "run": "awk '/^The six rules for your sheet:/{f=1;next} /^### The brief/{f=0} f && /^[1-6]\\. /{n++} END{print n}' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^6$"
+      },
+      "weight": 1,
+      "hint": "The rules section needs six numbered lines, 1 to 6, between 'The six rules for your sheet:' and '### The brief'."
+    },
+    {
+      "id": "worksheet-reading-before-the-brief-is-short",
+      "describe": "The reading before the brief (intro and rules) stays under 250 words by wc.",
+      "run": "awk '/^## Optional:/{f=1;next} /^### The brief/{f=0} f' site/docs/m13-keeping-up-with-ai/lab.md | wc -w | awk '{print ($1<250) ? \"short\" : \"long\"}'",
+      "assert": {
+        "matches": "^short$"
+      },
+      "weight": 1,
+      "hint": "Cut words from the intro and the rules before the brief, or move them below it."
+    },
+    {
+      "id": "brief-has-six-to-eight-lines",
+      "describe": "The brief is six to eight bullet lines.",
+      "run": "awk '/^### The brief/{f=1;next} /^### The sheet/{f=0} f && /^- /{n++} END{print n}' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^[6-8]$"
+      },
+      "weight": 1,
+      "hint": "The brief between '### The brief' and '### The sheet' must be six to eight bullet lines."
+    },
+    {
+      "id": "brief-gives-systems-approvers-and-the-cost-of-a-wrong-order",
+      "describe": "The brief names the four systems, who approves spending and what a wrong order loses.",
+      "run": "m=0; for t in 'staff directory' 'purchasing system' 'courier system' 'ticket system' 'team lead approves' 'finance lead' 'A wrong order loses its full price'; do grep -q -F \"$t\" site/docs/m13-keeping-up-with-ai/lab.md || m=$((m+1)); done; echo $m",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "The brief must name the staff directory, purchasing system, courier system and ticket system, say the team lead approves and the finance lead approves above 1,000 units, and say a wrong order loses its full price."
+    },
+    {
+      "id": "brief-holds-no-known-results",
+      "describe": "The brief says the ticket system holds no known result for past cases, so rule 4 can reject a prediction model.",
+      "run": "grep -c -F 'nobody wrote down whether each laptop was the right one' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "The last line of the brief must say that past cases exist but nobody wrote down whether each laptop was the right one."
+    },
+    {
+      "id": "sheet-has-nine-rows",
+      "describe": "The sheet lists nine numbered row names.",
+      "run": "awk '/^### The sheet/{f=1;next} /^Do not open the worked sheet/{f=0} f && /^[1-9]\\. /{n++} END{print n}' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^9$"
+      },
+      "weight": 1,
+      "hint": "The sheet between '### The sheet' and 'Do not read the page's answers' must list rows 1 to 9."
+    },
+    {
+      "id": "worksheet-has-hints-for-all-four-parts",
+      "describe": "Parts A, B, C and D each carry a hint.",
+      "run": "grep -c -E '^\\*\\*Part [A-D]\\..*\\*\\* Hint: ' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 1,
+      "hint": "Each part heading needs '** Hint: ' after its time, as in the other worksheets."
+    },
+    {
+      "id": "worksheet-says-answers-come-after-the-sheet",
+      "describe": "The page tells the learner not to read the answers before writing the sheet.",
+      "run": "grep -c -F 'Do not open the worked sheet (the collapsed block under Part D) before you have written your own.' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "The page must tell the learner not to open the worked sheet before writing their own."
+    },
+    {
+      "id": "worksheet-answers-are-collapsed-after-part-d",
+      "describe": "The page's answers sit in a collapsed details block after part D.",
+      "run": "awk '/^\\*\\*Part D\\./{d=NR} /^<details>/{s=NR} END{print (d>0 && s>d) ? \"after\" : \"before\"}' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^after$"
+      },
+      "weight": 1,
+      "hint": "The <details> block with the page's answers must come after part D."
+    },
+    {
+      "id": "worksheet-answers-cover-parts-a-b-c",
+      "describe": "The page's answers cover parts A, B and C.",
+      "run": "awk '/<summary>The worked sheet/{f=1;next} /<\\/details>/{f=0} f && /^- \\*\\*Part [ABC]:/{n++} END{print n}' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^3$"
+      },
+      "weight": 1,
+      "hint": "The details block needs one bullet for each of parts A, B and C, starting '- **Part X:'."
+    },
+    {
+      "id": "sample-row-4-has-four-pieces-each-with-a-way-and-no-agent",
+      "describe": "The sample splits the task into four pieces with their options in row 4, one of them a person who reads and decides, uses no agent and no prediction model, and lists what is not accepted.",
+      "run": "awk '/^- \\*\\*Part B:/{f=1} /^- \\*\\*Part C:/{f=0} f' site/docs/m13-keeping-up-with-ai/lab.md | tr '\\n' ' ' | grep -c -E 'Row 4, four pieces.*\\(a\\) .*plain rule.*\\(b\\) .*plain rule.*IT person reads the words and decides.*\\(c\\) .*plain rule.*\\(d\\) .*plain rule.*No agent.*No prediction model.*Not accepted: an agent for every piece.*A prediction model, because no known results are kept'",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Part B's answer must list the pieces (a) to (d) of row 4 each with its option (is the laptop due: a plain rule on age, and an IT person who reads the words and decides), say 'No agent' and 'No prediction model' with reasons, and name an agent for every piece and a prediction model as not accepted."
+    },
+    {
+      "id": "sample-row-1-names-one-role-as-task-owner",
+      "describe": "The sample names one role as the task owner in row 1 (rule 2).",
+      "run": "grep -c -F 'Task owner: the IT lead.' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Row 1 of the sample must name one role, 'the IT lead', not a team."
+    },
+    {
+      "id": "sample-row-4-gives-the-kind-of-language-model-as-none-with-a-reason",
+      "describe": "The sample gives the kind of language model in row 4 as none, with a reason (rule 1).",
+      "run": "grep -c -F 'The kind of language model: none, because no piece needs one.' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Row 4 of the sample must say the kind of language model is none, because no piece needs one."
+    },
+    {
+      "id": "sample-row-6-gives-every-system-its-own-login",
+      "describe": "The sample gives each of the four systems a login, the purchasing system a second one for the order (rule 5).",
+      "run": "awk '/^- \\*\\*Part B:/{f=1} /^- \\*\\*Part C:/{f=0} f' site/docs/m13-keeping-up-with-ai/lab.md | tr '\\n' ' ' | grep -c -E 'Row 6, one line for each tool: .*Staff directory: a login of its own, read only\\..*Purchasing system: one read-only login.*second login that can only place an order.*Courier system.*Ticket system'",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Row 6 of the sample must name a login for the staff directory, the purchasing system, the courier system and the ticket system."
+    },
+    {
+      "id": "sample-row-7-names-who-says-yes-for-every-changing-action",
+      "describe": "The sample names who says yes before the order and the pickup, and why nobody needs to for the ticket note (rule 5).",
+      "run": "awk '/^- \\*\\*Part B:/{f=1} /^- \\*\\*Part C:/{f=0} f' site/docs/m13-keeping-up-with-ai/lab.md | tr '\\n' ' ' | grep -c -E 'Row 7, one line for each action: .*Order: .*team lead.s yes.*finance lead.*Pickup: .*delivery is recorded.*IT person on duty.s yes.*nobody needs to say yes'",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Row 7 of the sample must give a yes for the order and for the pickup (booked only after delivery is recorded), and a one-line reason for reads and the ticket note."
+    },
+    {
+      "id": "part-b-rejects-the-employees-own-login-and-an-order-with-no-yes",
+      "describe": "Part B's answer rejects the employee's own login, an order with no yes first, and a limit only in the instructions, each with a reason.",
+      "run": "awk '/^- \\*\\*Part B:/{f=1} /^- \\*\\*Part C:/{f=0} f' site/docs/m13-keeping-up-with-ai/lab.md | tr '\\n' ' ' | grep -c -E 'Not accepted: .*The employee.s own login for any tool, because.*An order with no yes first\\. A limit that appears only in the instructions'",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Part B's answer must list three not-accepted choices: the employee's own login (with the module 8 reason), an order with no yes first, and a limit only in the instructions."
+    },
+    {
+      "id": "sample-row-8-reads-the-real-system-with-a-monthly-number",
+      "describe": "The sample's second look reads all of the month's finished cases against the real systems' own lists, looks for a pickup within 5 days of delivery and gives a number each month (rule 6).",
+      "run": "awk '/^- \\*\\*Part C:/{f=1} /^If your row 4/{f=0} f' site/docs/m13-keeping-up-with-ai/lab.md | tr '\\n' ' ' | grep -c -E 'Row 8: each month an IT person reads all of that month.s finished cases \\(about 8, made up\\) against the purchasing system.s own order list and the courier system.s own pickup list.*a pickup within 5 days of delivery'",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Row 8 of the sample must name what a person reads in the real systems, that it is every finished case of the month (about 8), and that the pickup is looked for within 5 days of delivery."
+    },
+    {
+      "id": "sample-has-ten-example-tasks-each-starting-task",
+      "describe": "The sample lists ten example tasks in row 3, each starting 'Task:' (rule 3).",
+      "run": "awk '/^- \\*\\*Part A:/{f=1} /^- \\*\\*Part B:/{f=0} f' site/docs/m13-keeping-up-with-ai/lab.md | grep -c -E '^ +[0-9]+\\. Task:'",
+      "assert": {
+        "matches": "^10$"
+      },
+      "weight": 1,
+      "hint": "Part A's answer must list ten tasks in row 3, each starting 'Task:' (rule 3)."
+    },
+    {
+      "id": "sample-has-at-least-two-tell-a-person-cases",
+      "describe": "At least two of the sample's example tasks end in tell a person (rule 3).",
+      "run": "awk '/^- \\*\\*Part A:/{f=1} /^- \\*\\*Part B:/{f=0} f' site/docs/m13-keeping-up-with-ai/lab.md | grep -c -E '^ +[0-9]+\\. Task:.*tell a person'",
+      "assert": {
+        "matches": "^[2-9]$"
+      },
+      "weight": 1,
+      "hint": "Part A's answer must contain at least two tasks whose right result is to tell a person."
+    },
+    {
+      "id": "part-a-accepts-any-task-that-meets-rule-3",
+      "describe": "Part A says any ten example tasks that follow rule 3 are accepted.",
+      "run": "grep -c -F 'Any ten example tasks that follow rule 3 are accepted' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Part A's answer must say that any ten example tasks that follow rule 3 are accepted."
+    },
+    {
+      "id": "lab-terms-are-in-the-lesson",
+      "describe": "Every term the lab takes from the lesson appears in the lesson.",
+      "run": "m=0; for t in 'design sheet' 'task owner' 'second look' 'plain rule' 'known result' 'example tasks' 'login' 'at the door' 'limits' 'approvals' 'trace' 'Generation' 'prediction model'; do grep -q -F \"$t\" site/docs/m13-keeping-up-with-ai/lesson.md || m=$((m+1)); done; echo $m",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "A term used in lab.md is missing from lesson.md; add it to the lesson or rename it in the lab."
+    },
+    {
+      "id": "lab-keeps-the-reserved-words-out",
+      "describe": "The lab uses none of the words the course reserves or bans: assistant, request, check, test, honest, Teardown.",
+      "run": "grep -c -i -w -E 'assistant|request|requests|check|checks|test|tests|honest|teardown' site/docs/m13-keeping-up-with-ai/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Replace the word: 'check' only means a second look, 'request' only appears in 'approval request', and 'test' clashes with the eval."
+    },
+    {
+      "id": "lesson-opens-with-the-last-paragraph-of-module-12",
+      "describe": "The lesson's first prose paragraph after its title is module 12's closing paragraph, word for word (front matter, headings and import lines skipped).",
+      "run": "python3 -I -c \"import sys;a=[x for x in open('site/docs/m13-keeping-up-with-ai/lesson.md').read().split('\\n') if x.strip() and not x.startswith(('---','sidebar','title','#','import'))][0];b=open('site/docs/m12-mlops-llmops-and-agentops/lesson.md').read().rstrip().split('\\n')[-1];print('same' if a==b else 'different')\"",
+      "assert": {
+        "matches": "^same$"
+      },
+      "weight": 1,
+      "hint": "Copy the last paragraph of site/docs/m12-mlops-llmops-and-agentops/lesson.md into the lesson as its first paragraph, unchanged."
+    },
+    {
+      "id": "lesson-has-a-mermaid-diagram-with-at-most-eight-nodes",
+      "describe": "The lesson has one Mermaid diagram with eight nodes or fewer.",
+      "run": "awk '/^```mermaid/{f=1;next} /^```/{f=0} f' site/docs/m13-keeping-up-with-ai/lesson.md | grep -o -E '[A-Z]+(\\[|\\{)' | sort -u | wc -l | tr -d ' '",
+      "assert": {
+        "matches": "^[1-8]$"
+      },
+      "weight": 1,
+      "hint": "The diagram must have at most eight nodes; count the node ids (P, A, K, M, D, T, S, W)."
+    },
+    {
+      "id": "lesson-has-the-five-questions-and-three-sections",
+      "describe": "The lesson has three second-level headings and five bold questions, each with its handle.",
+      "run": "echo $(grep -c '^## ' site/docs/m13-keeping-up-with-ai/lesson.md) $(grep -c -E '^\\*\\*Question [1-5]\\. (Which model|What it works from|What it can reach|What stops it|Who watches):\\*\\*' site/docs/m13-keeping-up-with-ai/lesson.md)",
+      "assert": {
+        "matches": "^3 5$"
+      },
+      "weight": 1,
+      "hint": "The lesson needs exactly three '## ' sections and Question 1 to Question 5 in bold, each followed by its handle: Which model, What it works from, What it can reach, What stops it, Who watches."
+    },
+    {
+      "id": "lesson-says-the-courses-advice-at-most-once-per-section",
+      "describe": "'The course's advice:' appears at most once in any section of the lesson.",
+      "run": "awk '/^## /{n=0} /The course.s advice:/{n++; if(n>m)m=n} END{print m+0}' site/docs/m13-keeping-up-with-ai/lesson.md",
+      "assert": {
+        "matches": "^[01]$"
+      },
+      "weight": 1,
+      "hint": "Keep 'The course's advice:' to at most one use in each section."
+    },
+    {
+      "id": "lesson-keeps-the-made-up-names-and-the-two-decodes",
+      "describe": "Product X, shelf notes and auto-do mode stay, each decoded with 'probably' and 'to be sure'.",
+      "run": "grep -c -E 'Shelf notes\\\" is probably things the product saves and reads again later\\. To be sure, ask|Auto-do mode\\\" is probably that loop.*To be sure, ask how it stops' site/docs/m13-keeping-up-with-ai/lesson.md",
+      "assert": {
+        "matches": "^2$"
+      },
+      "weight": 1,
+      "hint": "The lesson must decode \"shelf notes\" (probably things the product saves and reads again later) and \"auto-do mode\" (probably the loop) with the word probably, and say what to ask to be sure."
+    },
+    {
+      "id": "lesson-has-a-good-and-a-weak-thing-to-hear-for-each-question",
+      "describe": "Each of the five questions has one good and one weak thing to hear.",
+      "run": "echo $(grep -c '^- Good to hear:' site/docs/m13-keeping-up-with-ai/lesson.md) $(grep -c '^- Weak to hear:' site/docs/m13-keeping-up-with-ai/lesson.md)",
+      "assert": {
+        "matches": "^5 5$"
+      },
+      "weight": 1,
+      "hint": "Each question needs one 'Good to hear:' and one 'Weak to hear:' line."
+    },
+    {
+      "id": "lesson-ends-on-the-first-scene",
+      "describe": "The last paragraph returns to the course's first scene as module 1 told it (made up; the manager was told), names the four missing things in order, gives the course sentence and ends on the Monday action with the five handles.",
+      "run": "tail -n 1 site/docs/m13-keeping-up-with-ai/lesson.md | grep -c -E 'first scene was made up.*Done! The meeting is now in the larger room.*told their manager.*the language model only wrote.*Nothing came back from the booking system.*all good.*Nobody took a second look at the calendar before the manager was told.*nobody was named to watch.*Across the course the picture stayed the same: a language model writes, an application acts, and a person is named to watch.*optional paper worksheet.*part A alone is about ten minutes.*On Monday.*Which model, What it works from, What it can reach, What stops it, Who watches\\.$'",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "The lesson must end on a closing paragraph that returns to the made-up first scene, names the four missing things in order, gives the course sentence, mentions the worksheet and ends on the Monday action naming the five handles."
+    },
+    {
+      "id": "lesson-has-no-next-module-line",
+      "describe": "The lesson does not point to a next module.",
+      "run": "grep -c -i -E 'meet this again|next module|module 14' site/docs/m13-keeping-up-with-ai/lesson.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "This is the last module: remove any line that points to a next module."
+    },
+    {
+      "id": "no-assistant-and-no-banned-founder-words-on-the-pages",
+      "describe": "None of the four pages uses 'assistant', or the founder-banned words shape, spine, rung, lift, land, journey, honest.",
+      "run": "grep -c -i -w -E 'assistant|shape|shapes|shaped|spine|spines|rung|rungs|lift|land|lands|journey|honest' site/docs/m13-keeping-up-with-ai/lesson.md site/docs/m13-keeping-up-with-ai/lab.md site/docs/m13-keeping-up-with-ai/quiz.mdx | awk -F: '{s+=$NF} END{print s+0}'",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Replace the word on the page named by the grep: assistant is never used, and the founder's banned words have no exceptions."
+    },
+    {
+      "id": "quiz-has-thirteen-questions-four-of-them-multiselect",
+      "describe": "The quiz has 13 questions, four of them multiSelect, each multiSelect prompt saying 'Choose all that apply'.",
+      "run": "echo $(grep -c 'prompt:' site/docs/m13-keeping-up-with-ai/quiz.mdx) $(grep -c 'multiSelect: true' site/docs/m13-keeping-up-with-ai/quiz.mdx) $(grep -c 'Choose all that apply' site/docs/m13-keeping-up-with-ai/quiz.mdx)",
+      "assert": {
+        "matches": "^13 4 4$"
+      },
+      "weight": 1,
+      "hint": "The quiz needs 13 prompts, 4 with multiSelect: true, and 'Choose all that apply' in each of those four prompts."
+    },
+    {
+      "id": "quiz-uses-only-the-schema-keys",
+      "describe": "The quiz uses only prompt, options, multiSelect, text, correct and explanation.",
+      "run": "grep -c -E 'correctAnswers|[^a-zA-Z]type:|[^a-zA-Z]id:' site/docs/m13-keeping-up-with-ai/quiz.mdx || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Remove any key other than prompt, options, multiSelect and {text, correct, explanation}."
+    },
+    {
+      "id": "sample-row-9-says-how-often",
+      "describe": "The sample's row 9 names who watches and how often the example tasks are gone through again (rule 6).",
+      "run": "grep -c -F 'are gone through again each month and after any change' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Part C's answer must say who watches and how often the ten example tasks are gone through again."
+    },
+    {
+      "id": "the-five-handles-are-on-all-three-pages",
+      "describe": "Each of the five handles appears in the lesson, the quiz and the lab.",
+      "run": "m=0; for f in lesson.md lab.md quiz.mdx; do for t in 'Which model' 'What it works from' 'What it can reach' 'What stops it' 'Who watches'; do grep -q -F \"$t\" site/docs/m13-keeping-up-with-ai/$f || m=$((m+1)); done; done; echo $m",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Each handle (Which model, What it works from, What it can reach, What stops it, Who watches) must appear on all three pages."
+    },
+    {
+      "id": "sheet-rows-are-in-the-reviewed-order",
+      "describe": "The lab's nine row names follow the reviewed order: task and owner, good result, ten example tasks, simplest way, knowledge, tools, limits, second look, who watches.",
+      "run": "awk '/^### The sheet/{f=1;next} /^Do not open the worked sheet/{f=0} f && /^[1-9]\\. /' site/docs/m13-keeping-up-with-ai/lab.md | cut -c1-14 | tr '\\n' '|'",
+      "assert": {
+        "matches": "^1\\. The task an\\|2\\. What a good\\|3\\. The first t\\|4\\. The simples\\|5\\. Knowledge i\\|6\\. Tools, and \\|7\\. Limits and \\|8\\. The second \\|9\\. Who watches\\|$"
+      },
+      "weight": 1,
+      "hint": "Keep the nine row names in the order: task and owner, good result, first ten example tasks, simplest option, knowledge, tools and login, limits and approvals, second look, who watches."
+    },
+    {
+      "id": "lesson-table-rows-match-the-lab-order",
+      "describe": "The lesson's worked example has the same nine rows in the same order.",
+      "run": "awk '/^\\| [1-9]\\. /' site/docs/m13-keeping-up-with-ai/lesson.md | cut -d'|' -f2 | cut -c1-8 | tr '\\n' ';'",
+      "assert": {
+        "matches": "^ 1\\. The ; 2\\. What; 3\\. The ; 4\\. The ; 5\\. Know; 6\\. Tool; 7\\. Limi; 8\\. The ; 9\\. Who ;$"
+      },
+      "weight": 1,
+      "hint": "The lesson's table rows must follow the same order as the lab's sheet."
+    },
+    {
+      "id": "lesson-keeps-the-banned-and-reserved-words-out",
+      "describe": "The lesson and quiz do not use 'saved notes', 'context window', 'apps', 'request' or 'assistant'.",
+      "run": "grep -c -i -E 'saved notes|context window|\\bapps\\b|\\brequests?\\b|\\bassistant\\b' site/docs/m13-keeping-up-with-ai/lesson.md site/docs/m13-keeping-up-with-ai/quiz.mdx | awk -F: '{s+=$NF} END{print s+0}'",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Remove saved notes, context window, apps, request and assistant from the lesson and quiz."
+    },
+    {
+      "id": "worksheet-brief-gives-eight-a-month-and-the-delivery-day",
+      "describe": "The brief says about 8 employees ask each month and that the purchasing system records the day each laptop is delivered.",
+      "run": "m=0; for t in 'About 8 employees ask each month' 'the day each laptop is delivered' 'within 5 days of the day the new one is delivered'; do grep -q -F \"$t\" site/docs/m13-keeping-up-with-ai/lab.md || m=$((m+1)); done; echo $m",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "The brief must say about 8 employees ask each month, that the purchasing system holds the day each laptop is delivered, and that the old laptop is collected within 5 days of that day."
+    },
+    {
+      "id": "worksheet-rule-1-names-its-exceptions",
+      "describe": "Rule 1 names row 3, row 4 and rows 6 and 7 as exceptions to the one-or-two-lines limit.",
+      "run": "grep -c -F 'except row 3 (ten lines), row 4 (a line for each piece) and rows 6 and 7 (a line for each tool or action)' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Rule 1 must name its exceptions: row 3, row 4 and rows 6 and 7."
+    },
+    {
+      "id": "worked-sheet-has-no-1400-order-for-office-staff-and-no-ten-a-week",
+      "describe": "The worked sheet never reads ten cases a week, and orders only a model on the role list.",
+      "run": "grep -c -E 'reads 10 finished cases|each week an IT person|it may order only the three approved' site/docs/m13-keeping-up-with-ai/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Remove the ten-a-week second look and the three-approved-models limit from the worked sheet."
+    },
+    {
+      "id": "worksheet-has-the-is-this-laptop-due-piece",
+      "describe": "The worked row 4 has a piece that decides whether the laptop is due: a plain rule on age, and an IT person who reads the words when the employee says it is broken.",
+      "run": "grep -c -E '\\(b\\) Is the laptop due\\? A plain rule on the laptop.s age.*IT person reads the words and decides' site/docs/m13-keeping-up-with-ai/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Row 4 of the worked sheet needs piece (b): is the laptop due, a plain rule on age, with an IT person reading the employee's words when it is said to be broken."
+    },
+    {
+      "id": "the-words-the-rulings-removed-are-gone",
+      "describe": "No page uses the words the review rulings removed: any product, does the doing, Garnet, who can stop it.",
+      "run": "grep -c -i -E 'any product|does the doing|Garnet|who can stop it' site/docs/m13-keeping-up-with-ai/lesson.md site/docs/m13-keeping-up-with-ai/lab.md site/docs/m13-keeping-up-with-ai/quiz.mdx | awk -F: '{s+=$NF} END{print s+0}'",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Remove the removed words from the pages."
+    },
+    {
+      "id": "quiz-single-answer-options-are-not-a-length-giveaway",
+      "describe": "In no single-answer question is the correct option the longest, and in at least two it is the shortest.",
+      "run": "python3 -I -c \"import re;s=open('site/docs/m13-keeping-up-with-ai/quiz.mdx').read();q=s.split('    prompt:')[1:];lo=sh=0\nfor x in q:\n    if 'multiSelect' in x: continue\n    L=[(len(t),c) for t,c in re.findall(r'\\{ text: \\\"((?:[^\\\"\\\\\\\\]|\\\\\\\\.)*)\\\", correct: (true|false)',x)]\n    c=[l for l,k in L if k=='true'][0];a=[l for l,_ in L]\n    lo+=c==max(a);sh+=c==min(a)\nprint(lo,sh)\"",
+      "assert": {
+        "matches": "^[0-3] [2-9]$"
+      },
+      "weight": 1,
+      "hint": "Make the correct option of each single-answer question neither always the longest nor always the shortest: longest in at most 3, shortest in at least 2."
+    }
+  ]
+}

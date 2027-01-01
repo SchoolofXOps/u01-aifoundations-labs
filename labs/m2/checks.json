@@ -1,0 +1,12 @@
+{
+  "checks": [
+    {
+      "id": "no-core-lab",
+      "describe": "Module 2 has no core lab: nothing to run. The optional worksheet has no commands, so this check only confirms the lab page exists.",
+      "run": "test -f site/docs/m2-how-language-models-work/lab.md",
+      "assert": { "exit": 0 },
+      "weight": 1,
+      "hint": "site/docs/m2-how-language-models-work/lab.md should exist; the module has a worksheet only."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "checks": [
+    {
+      "id": "worksheet-has-no-commands",
+      "describe": "The optional worksheet is paper only. This check confirms the lab page holds no code block.",
+      "run": "grep -c '^```' site/docs/m9-ai-security/lab.md || true",
+      "assert": { "matches": "^0$" },
+      "weight": 1,
+      "hint": "The worksheet must stay free of commands and installs; look for a fenced block in lab.md."
+    },
+    {
+      "id": "worksheet-has-five-parts",
+      "describe": "The worksheet has its five parts, A to E, each in bold at the start of a paragraph.",
+      "run": "grep -c -E '^\\*\\*Part [A-E]\\.' site/docs/m9-ai-security/lab.md",
+      "assert": { "matches": "^5$" },
+      "weight": 1,
+      "hint": "lab.md should have Part A (choose the message), B (draw the frame), C (fill in the frame), D (run the six tests), E (someone else reads it, or a re-read tomorrow)."
+    },
+    {
+      "id": "worksheet-has-six-numbered-tests",
+      "describe": "The page lists six numbered tests that the worked example and the learner's sheet are run through.",
+      "run": "grep -c -E '^[1-6]\\. ' site/docs/m9-ai-security/lab.md",
+      "assert": { "matches": "^6$" },
+      "weight": 1,
+      "hint": "lab.md needs the six numbered tests (1 to 6) above part A. The terms are bullets, so only the six tests start a line with a number."
+    },
+    {
+      "id": "worksheet-example-has-six-rows",
+      "describe": "The worked example table has the six rows of the sheet.",
+      "run": "grep -c -E '^\\| (Message|Worst case|Confirmation 1|Confirmation 2|Confirmation 3|If a confirmation fails) \\|' site/docs/m9-ai-security/lab.md",
+      "assert": { "matches": "^6$" },
+      "weight": 1,
+      "hint": "The worked example in lab.md needs one table row for each of: Message, Worst case, Confirmation 1, Confirmation 2, Confirmation 3, If a confirmation fails."
+    },
+    {
+      "id": "worksheet-example-uses-a-second-channel",
+      "describe": "The worked example's first confirmation is a call back on a number saved before the message (test 3 on the page).",
+      "run": "grep -c 'Call the finance director back on the number saved in the company directory' site/docs/m9-ai-security/lab.md",
+      "assert": { "contains": "1" },
+      "weight": 1,
+      "hint": "The Confirmation 1 row of the worked example in lab.md must use a second channel: a number the learner already had, not one from the message."
+    },
+    {
+      "id": "worksheet-example-has-a-waiting-rule",
+      "describe": "The worked example names a person and a time in its waiting rule (test 5 on the page).",
+      "run": "grep -c 'the finance manager has confirmed the payment, the access and the file' site/docs/m9-ai-security/lab.md",
+      "assert": { "contains": "1" },
+      "weight": 1,
+      "hint": "The Confirmation 3 row of the worked example in lab.md must name a second person and say what waits."
+    },
+    {
+      "id": "worksheet-example-says-a-missing-answer-is-not-a-yes",
+      "describe": "The worked example says what to do when a confirmation fails, and that a missing answer is not a yes (test 6 on the page).",
+      "run": "grep -c 'A missing answer is not a yes' site/docs/m9-ai-security/lab.md",
+      "assert": { "contains": "1" },
+      "weight": 1,
+      "hint": "The last row of the worked example in lab.md must say what you do when a confirmation fails and that a missing answer is not a yes."
+    },
+    {
+      "id": "worksheet-has-no-teardown",
+      "describe": "Nothing is left over after the worksheet, so the page has no Teardown section.",
+      "run": "grep -c '^## Teardown' site/docs/m9-ai-security/lab.md || true",
+      "assert": { "matches": "^0$" },
+      "weight": 1,
+      "hint": "The worksheet installs nothing, so lab.md should have no Teardown section; remove it."
+    }
+  ]
+}

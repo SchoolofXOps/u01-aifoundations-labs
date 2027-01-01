@@ -1,0 +1,44 @@
+{
+  "checks": [
+    {
+      "id": "worksheet-has-no-commands",
+      "describe": "The optional worksheet is paper only. This check confirms the lab page holds no code block.",
+      "run": "grep -c '^```' site/docs/m7-types-of-ai-agents-agent-frameworks-and-agent-skills/lab.md || true",
+      "assert": { "matches": "^0$" },
+      "weight": 1,
+      "hint": "The worksheet must stay free of commands and installs; look for a fenced block in lab.md."
+    },
+    {
+      "id": "worksheet-has-six-parts",
+      "describe": "The worksheet has its six parts, A to F, each in bold at the start of a paragraph.",
+      "run": "grep -c -E '^\\*\\*Part [A-F]\\.' site/docs/m7-types-of-ai-agents-agent-frameworks-and-agent-skills/lab.md",
+      "assert": { "matches": "^6$" },
+      "weight": 1,
+      "hint": "lab.md should have Part A (choose the procedure), B (frame), C (description and steps), D (examples, odd cases, who approves), E (run the six checks), F (try it in ChatGPT)."
+    },
+    {
+      "id": "worksheet-has-six-numbered-checks",
+      "describe": "The page lists six numbered checks that the worked example and the learner's sheet are run through.",
+      "run": "grep -c -E '^[1-6]\\. ' site/docs/m7-types-of-ai-agents-agent-frameworks-and-agent-skills/lab.md",
+      "assert": { "matches": "^6$" },
+      "weight": 1,
+      "hint": "lab.md needs the six numbered checks (1 to 6) above part A. The worked example's own steps are written inline, so only the six checks start a line with a number."
+    },
+    {
+      "id": "worksheet-example-has-use-when",
+      "describe": "The worked example's description says when to use the skill (check 1 on the page).",
+      "run": "grep -c 'Use when a staff member asks' site/docs/m7-types-of-ai-agents-agent-frameworks-and-agent-skills/lab.md",
+      "assert": { "contains": "1" },
+      "weight": 1,
+      "hint": "The worked example's Description row in lab.md must hold the words Use when."
+    },
+    {
+      "id": "worksheet-teardown-reverses-settings",
+      "describe": "The Teardown tells the learner to put back any setting changed for part F.",
+      "run": "grep -c 'put it back as it was' site/docs/m7-types-of-ai-agents-agent-frameworks-and-agent-skills/lab.md",
+      "assert": { "contains": "1" },
+      "weight": 1,
+      "hint": "The Teardown section of lab.md must say to put back any ChatGPT setting that was changed."
+    }
+  ]
+}

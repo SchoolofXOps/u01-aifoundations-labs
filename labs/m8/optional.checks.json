@@ -1,0 +1,52 @@
+{
+  "checks": [
+    {
+      "id": "worksheet-has-no-commands",
+      "describe": "The optional worksheet is paper only. This check confirms the lab page holds no code block.",
+      "run": "grep -c '^```' site/docs/m8-trusting-ai-agents/lab.md || true",
+      "assert": { "matches": "^0$" },
+      "weight": 1,
+      "hint": "The worksheet must stay free of commands and installs; look for a fenced block in lab.md."
+    },
+    {
+      "id": "worksheet-has-six-parts",
+      "describe": "The worksheet has its six parts, A to F, each in bold at the start of a paragraph.",
+      "run": "grep -c -E '^\\*\\*Part [A-F]\\.' site/docs/m8-trusting-ai-agents/lab.md",
+      "assert": { "matches": "^6$" },
+      "weight": 1,
+      "hint": "lab.md should have Part A (choose the task), B (frame), C (see and change), D (approval request, no answer, evidence), E (run the six tests), F (someone else reads it, or a re-read tomorrow)."
+    },
+    {
+      "id": "worksheet-has-six-numbered-checks",
+      "describe": "The page lists six numbered tests that the worked example and the learner's checklist are run through.",
+      "run": "grep -c -E '^[1-6]\\. ' site/docs/m8-trusting-ai-agents/lab.md",
+      "assert": { "matches": "^6$" },
+      "weight": 1,
+      "hint": "lab.md needs the six numbered tests (1 to 6) above part A. The terms are bullets, so only the six tests start a line with a number."
+    },
+    {
+      "id": "worksheet-example-has-six-rows",
+      "describe": "The worked example table has the six rows of the checklist.",
+      "run": "grep -c -E '^\\| (Task|May see|May change|Needs approval|On no answer|Evidence that closes the task) \\|' site/docs/m8-trusting-ai-agents/lab.md",
+      "assert": { "matches": "^6$" },
+      "weight": 1,
+      "hint": "The worked example in lab.md needs one table row for each of: Task, May see, May change, Needs approval, On no answer, Evidence that closes the task."
+    },
+    {
+      "id": "worksheet-example-names-a-person-who-closes",
+      "describe": "The worked example names a person, not the agent, who closes the task (test 6 on the page).",
+      "run": "grep -c 'The office manager closes the task' site/docs/m8-trusting-ai-agents/lab.md",
+      "assert": { "contains": "1" },
+      "weight": 1,
+      "hint": "The Evidence row of the worked example in lab.md must say who closes the task, and it must be a person."
+    },
+    {
+      "id": "worksheet-teardown-says-nothing-installed",
+      "describe": "The Teardown says nothing was installed and nothing needs removing.",
+      "run": "grep -c 'Nothing was installed and nothing needs removing' site/docs/m8-trusting-ai-agents/lab.md",
+      "assert": { "contains": "1" },
+      "weight": 1,
+      "hint": "The Teardown section of lab.md must say nothing needs removing."
+    }
+  ]
+}

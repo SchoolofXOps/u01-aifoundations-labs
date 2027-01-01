@@ -1,0 +1,224 @@
+{
+  "checks": [
+    {
+      "id": "worksheet-has-no-commands",
+      "describe": "The optional worksheet is paper only. The lab page holds no fenced code block.",
+      "run": "grep -c '^```' site/docs/m11-where-machine-learning-fits/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "The worksheet must stay free of commands and installs; find a fenced block in lab.md and remove it."
+    },
+    {
+      "id": "worksheet-has-four-parts",
+      "describe": "The worksheet has parts A to D, each in bold at the start of a paragraph.",
+      "run": "grep -c -E '^\\*\\*Part [A-D]\\.' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 1,
+      "hint": "lab.md needs Part A (sort the eight problems), B (run the four tests), C (compare with the page's answers) and D (write the finish line), each starting a paragraph with **Part X."
+    },
+    {
+      "id": "worksheet-part-times-add-up",
+      "describe": "The times of parts A to D add up to 18 minutes, which with the 2 minutes of reading is the 20 minutes the page promises.",
+      "run": "grep -o -E '^\\*\\*Part [A-D]\\. [^(]*\\(about [0-9]+ minutes?\\)' site/docs/m11-where-machine-learning-fits/lab.md | grep -o -E '[0-9]+ minutes?' | awk '{s+=$1} END{print s}'",
+      "assert": {
+        "matches": "^18$"
+      },
+      "weight": 1,
+      "hint": "The minutes in the headings of parts A to D must add up to 18 (10, 4, 3 and 1)."
+    },
+    {
+      "id": "worksheet-time-line-says-20",
+      "describe": "The Time line says the worksheet takes about 20 minutes, including reading, with the same parts, and that a slow reader should allow up to 30.",
+      "run": "grep -c -F 'takes about 20 minutes, including reading: about 2 to read the example and the tests, 10 for part A, 4 for part B, 3 for part C and 1 for part D. A slow reader should allow up to 30.' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Keep the Time line and the part headings in step: 2 + 10 + 4 + 3 + 1 = 20."
+    },
+    {
+      "id": "worksheet-has-four-numbered-tests",
+      "describe": "The page lists four numbered tests, and only the tests start a line with a number and a full stop.",
+      "run": "grep -c -E '^[1-9][0-9]*\\. ' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 1,
+      "hint": "lab.md needs exactly four numbered tests (1 to 4) before part A. The ten problems and the answers are table rows, not numbered lines."
+    },
+    {
+      "id": "worksheet-tests-sit-before-the-finish-line",
+      "describe": "The four tests are written before part D, the finish line.",
+      "run": "awk '/^[1-4]\\. /{t=NR} /^\\*\\*Part D\\./{d=NR} END{print (t>0 && d>t) ? \"before\" : \"after\"}' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^before$"
+      },
+      "weight": 1,
+      "hint": "Every instruction for a test must sit before the finish line in part D."
+    },
+    {
+      "id": "worksheet-prints-eight-problems",
+      "describe": "The page prints eight problems in a table, numbered 1 to 8, and no more.",
+      "run": "awk '/^### The eight problems/{f=1;next} /^\\*\\*Part A\\./{f=0} f && /^\\| [0-9]+ \\|/{n++} END{print n}' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^8$"
+      },
+      "weight": 1,
+      "hint": "The table under 'The eight problems' needs exactly eight rows numbered 1 to 8."
+    },
+    {
+      "id": "worksheet-has-answers-for-all-eight",
+      "describe": "The page's answers, in a collapsed details block, cover all eight problems.",
+      "run": "awk '/<summary>The page.s answers/{f=1;next} /<\\/details>/{f=0} f && /^\\| [0-9]+ \\|/{n++} END{print n}' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^8$"
+      },
+      "weight": 1,
+      "hint": "The table inside the details block needs one row for each of the eight problems."
+    },
+    {
+      "id": "worksheet-has-four-worked-rows",
+      "describe": "The worked example has four rows, one for each way: E1 to E4.",
+      "run": "grep -c -E '^\\| E[1-4] \\|' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 1,
+      "hint": "The worked example needs rows E1 (rule), E2 (prediction), E3 (generation) and E4 (agent)."
+    },
+    {
+      "id": "worksheet-worked-rows-cover-the-four-ways",
+      "describe": "The worked example has one row for each of the four ways.",
+      "run": "grep -c -E '^\\| E[1-4] \\|.*\\| (Rule|Prediction|Generation|Agent) \\|' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 1,
+      "hint": "Each worked row needs a Way cell that is exactly Rule, Prediction, Generation or Agent."
+    },
+    {
+      "id": "worksheet-one-problem-has-two-defensible-ways",
+      "describe": "Exactly one of the eight answers names two defensible ways, says so and says which to try first (problem 7).",
+      "run": "grep -c -E '^\\| 7 \\| .*, or .* \\| Two ways are defensible\\. Try .* first' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Problem 7 must name two ways (with ', or '), start the reason with 'Two ways are defensible.' and say which to 'Try ... first'."
+    },
+    {
+      "id": "worksheet-single-answers-are-the-other-seven",
+      "describe": "The other seven answers name one way each, from the four ways.",
+      "run": "grep -c -E '^\\| (1|2|3|4|5|6|8) \\| (Rule|Prediction|Generation|Agent) \\|' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^7$"
+      },
+      "weight": 1,
+      "hint": "Problems 1, 2, 3, 4, 5, 6 and 8 each need one way in the Way cell."
+    },
+    {
+      "id": "worksheet-every-answer-has-an-in-and-an-out",
+      "describe": "Every answer says what goes in and what comes out.",
+      "run": "awk '/<summary>The page.s answers/{f=1;next} /<\\/details>/{f=0} f && /^\\| [0-9]+ \\|/ && /In: / && /Out: /{n++} END{print n}' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^8$"
+      },
+      "weight": 1,
+      "hint": "Each of the ten answers needs 'In:' and 'Out:' (test 2). Problems 5 and 9 carry them inside each way's reason."
+    },
+    {
+      "id": "worksheet-has-three-hints-before-the-finish",
+      "describe": "The three hints for parts A, B and C sit at the start of their parts, before the finish line in part D.",
+      "run": "grep -c -E '^\\*\\*Part [ABC]\\..*\\*\\* Hint: ' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^3$"
+      },
+      "weight": 1,
+      "hint": "Parts A, B and C each need a 'Hint:' right after the part's bold heading."
+    },
+    {
+      "id": "worksheet-says-answers-come-after-the-table",
+      "describe": "The page tells the learner to write the table before reading the page's answers, and again inside the answers block before part C.",
+      "run": "grep -c -F -e 'Do not read the page' -e 'Read these after part B' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^2$"
+      },
+      "weight": 1,
+      "hint": "The instruction not to read the answers early, and 'Read these after part B', must both be on the page."
+    },
+    {
+      "id": "worksheet-uses-lesson-terms",
+      "describe": "Every term the page takes from the lesson appears in the lesson.",
+      "run": "grep -c -F -e 'plain rule' -e 'prediction model' -e 'past records' -e 'rule of thumb' -e 'Generation' -e 'agent' site/docs/m11-where-machine-learning-fits/lesson.md",
+      "assert": {
+        "matches": "^[3-9]|^[1-9][0-9]"
+      },
+      "weight": 1,
+      "hint": "The lesson must contain the plain rule, prediction model, past records, rule of thumb, generation and agent that the worksheet's terms list uses."
+    },
+    {
+      "id": "worksheet-lesson-wording-of-the-four-ways-agent-definition",
+      "describe": "The agent definition on the page is the lesson's own wording (module 6).",
+      "run": "grep -c -F 'an application that lets the model ask for one tool after another until a job is done' site/docs/m11-where-machine-learning-fits/lesson.md site/docs/m11-where-machine-learning-fits/lab.md | awk -F: '{s+=$2} END{print s}'",
+      "assert": {
+        "matches": "^2$"
+      },
+      "weight": 1,
+      "hint": "Both the lesson and the worksheet carry the agent definition word for word: 'an application that lets the model ask for one tool after another until a job is done'."
+    },
+    {
+      "id": "worksheet-does-not-say-model-answer",
+      "describe": "The page does not use 'model answer', because 'model' already means a prediction model here.",
+      "run": "grep -c -i 'model answer' site/docs/m11-where-machine-learning-fits/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Say 'the page's answers', never 'model answer'."
+    },
+    {
+      "id": "worksheet-has-no-teardown",
+      "describe": "Nothing is left over after the worksheet, so the page has no Teardown section.",
+      "run": "grep -c '^## Teardown' site/docs/m11-where-machine-learning-fits/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "The worksheet installs nothing and switches nothing off, so lab.md should have no Teardown section."
+    },
+    {
+      "id": "worksheet-answers-are-collapsed-after-the-parts",
+      "describe": "The page's answers sit in a collapsed details block that comes after part D.",
+      "run": "awk '/^\\*\\*Part D\\./{d=NR} /^<details>/{s=NR} END{print (d>0 && s>d) ? \"after\" : \"before\"}' site/docs/m11-where-machine-learning-fits/lab.md",
+      "assert": {
+        "matches": "^after$"
+      },
+      "weight": 1,
+      "hint": "Put the page's answers in a <details> block after part D, so that they are closed until the learner opens them."
+    },
+    {
+      "id": "worksheet-reading-before-the-first-problem-is-short",
+      "describe": "The reading after the heading and before the first problem (the example and the four tests) is under 400 words, under 2 minutes for a reader at 230 words a minute.",
+      "run": "awk '/^## Optional:/{f=1;next} /^### The eight problems/{f=0} f' site/docs/m11-where-machine-learning-fits/lab.md | wc -w | tr -d ' '",
+      "assert": {
+        "matches": "^([0-9]|[0-9][0-9]|[1-3][0-9][0-9])$"
+      },
+      "weight": 1,
+      "hint": "Cut the reading before the first problem: fewer words in the terms, the example and the tests."
+    },
+    {
+      "id": "worksheet-has-no-unused-glossary",
+      "describe": "The page has no glossary entry for 'rule of thumb', which the page does not use.",
+      "run": "grep -c -i 'rule of thumb' site/docs/m11-where-machine-learning-fits/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Remove 'rule of thumb' from the worksheet: the page does not use it."
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "checks": [
+    {
+      "id": "worksheet-has-no-commands",
+      "describe": "The optional worksheet is paper only. The lab page holds no fenced code block.",
+      "run": "grep -c '^```' site/docs/m12-mlops-llmops-and-agentops/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "The worksheet must stay free of commands and installs; find a fenced block in lab.md and remove it."
+    },
+    {
+      "id": "worksheet-has-four-parts",
+      "describe": "The worksheet has parts A to D, each in bold at the start of a paragraph.",
+      "run": "grep -c -E '^\\*\\*Part [A-D]\\.' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 1,
+      "hint": "lab.md needs Part A (mark the first wrong step), B (say what was missing), C (write one example task) and D (compare and finish), each starting a paragraph with **Part X."
+    },
+    {
+      "id": "worksheet-part-times-add-up",
+      "describe": "The times of parts A to D add up to 20 minutes, which with the 5 minutes of reading is the 25 minutes the page promises.",
+      "run": "grep -o -E '^\\*\\*Part [A-D]\\. [^(]*\\(about [0-9]+ minutes?\\)' site/docs/m12-mlops-llmops-and-agentops/lab.md | grep -o -E '[0-9]+ minutes?' | awk '{s+=$1} END{print s}'",
+      "assert": {
+        "matches": "^20$"
+      },
+      "weight": 1,
+      "hint": "The minutes in the headings of parts A to D must add up to 20 (5, 4, 8 and 3)."
+    },
+    {
+      "id": "worksheet-time-line-says-25",
+      "describe": "The Time line says the worksheet takes about 25 minutes, including reading, with the same parts, and that a slow reader should allow up to 35.",
+      "run": "grep -c -F 'takes about 25 minutes, including reading: about 5 to read the rules and the trace, 5 for part A, 4 for part B, 8 for part C and 3 for part D. A slow reader should allow up to 35.' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Keep the Time line and the part headings in step: 5 + 5 + 4 + 8 + 3 = 25."
+    },
+    {
+      "id": "worksheet-has-milestone-and-time-lines",
+      "describe": "The page opens with a Milestone line and a Time line.",
+      "run": "grep -c -E '^\\*\\*(Milestone|Time):\\*\\*' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^2$"
+      },
+      "weight": 1,
+      "hint": "lab.md needs a **Milestone:** line and a **Time:** line near the top."
+    },
+    {
+      "id": "worksheet-has-four-numbered-rules",
+      "describe": "The page lists four numbered rules for the sheet, and only the rules start a line with a number and a full stop.",
+      "run": "grep -c -E '^[1-9][0-9]*\\. ' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 1,
+      "hint": "lab.md needs exactly four numbered rules (1 to 4) before the trace. The trace and the answers use table rows and bullets, not numbered lines."
+    },
+    {
+      "id": "worksheet-rules-sit-before-part-d",
+      "describe": "The four rules are written before part D, the finish.",
+      "run": "awk '/^[1-4]\\. /{t=NR} /^\\*\\*Part D\\./{d=NR} END{print (t>0 && d>t) ? \"before\" : \"after\"}' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^before$"
+      },
+      "weight": 1,
+      "hint": "Every rule must sit before part D."
+    },
+    {
+      "id": "worksheet-rules-use-no-test-word",
+      "describe": "The page calls its rules \"rules for your sheet\" and never uses the word test, which would clash with an eval.",
+      "run": "grep -c -i -w -E 'tests?' site/docs/m12-mlops-llmops-and-agentops/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Find the word test or tests in lab.md and replace it with rule or rules for your sheet."
+    },
+    {
+      "id": "worksheet-rule-2-says-which-limit-it-means",
+      "describe": "Rule 2 says which meaning of limit the worksheet uses: what the application may do or spend, as in the lesson.",
+      "run": "grep -c -E '^2\\. Part B: .*A \"limit\" here means what the application may do or spend, as in the lesson\\.' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Rule 2 must say that a limit here means what the application may do or spend, as in the lesson."
+    },
+    {
+      "id": "worksheet-trace-has-eleven-steps",
+      "describe": "The trace has between 10 and 14 numbered steps (it has 11).",
+      "run": "awk '/^### The trace/{f=1;next} /^\\*\\*Part A\\./{f=0} f && /^\\| [0-9]+ \\|/{n++} END{print n}' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^(1[0-4])$"
+      },
+      "weight": 1,
+      "hint": "The table under 'The trace' needs 10 to 14 rows numbered from 1."
+    },
+    {
+      "id": "worksheet-trace-rows-have-four-columns",
+      "describe": "Every row of the trace, with the header and the separator, has four columns (five bar characters).",
+      "run": "awk '/^### The trace/{f=1;next} /^\\*\\*Part A\\./{f=0} f && /^\\|/ { if (gsub(/\\|/,\"|\")==5) n++ } END{print n}' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^13$"
+      },
+      "weight": 1,
+      "hint": "Each trace row needs Step, Who acted, What was sent or done, and What came back, with no extra bar inside a cell."
+    },
+    {
+      "id": "worksheet-trace-actors-are-the-four-kinds",
+      "describe": "Every step names who acted as a person, the application, the language model or a tool.",
+      "run": "awk -F'|' '/^### The trace/{f=1;next} /^\\*\\*Part A\\./{f=0} f && /^\\| [0-9]+ \\|/ { a=$3; gsub(/^ +| +$/,\"\",a); if (a==\"The application\" || a==\"The language model\" || a==\"A tool\" || a==\"A person\") n++ } END{print n}' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^11$"
+      },
+      "weight": 1,
+      "hint": "Each trace row's second cell must be exactly: A person, The application, The language model or A tool."
+    },
+    {
+      "id": "worksheet-trace-has-the-silent-step-and-the-false-ok",
+      "describe": "The trace holds the no-answer step (7) and the application's false ok (8), which make step 8 the one first wrong step.",
+      "run": "grep -c -E '^\\| 7 \\| A tool \\|.*Nothing came back within 10 seconds \\|$|^\\| 8 \\| The application \\| Told the language model: \"Booking tool result: ok.\"' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^2$"
+      },
+      "weight": 1,
+      "hint": "Row 7 must be a tool and end 'Nothing came back within 10 seconds', and row 8 must say the application told the language model 'Booking tool result: ok.'; otherwise the answer key no longer fits the trace."
+    },
+    {
+      "id": "worksheet-trace-ends-with-the-failure-showing",
+      "describe": "The final step is where the failure showed (a person at Room B on Friday).",
+      "run": "grep -c -E '^\\| 11 \\| A person \\|.*Another group was in it' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Row 11 must show the failure to a person; the answer key says it showed at step 11."
+    },
+    {
+      "id": "worksheet-trace-step-11-rules-out-step-4",
+      "describe": "Step 11 of the trace says the room system's own list shows another group booked Room B on Thursday afternoon, after the booking in step 7 that never happened, which rules out step 4.",
+      "run": "grep -c -E '^\\| 11 \\| A person \\|.*booked Room B on Thursday afternoon, after the booking in step 7 that never happened' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Row 11 must carry the line about the room system's own list, so that step 8 is the only defensible first wrong step."
+    },
+    {
+      "id": "worksheet-part-a-asks-why-an-earlier-and-a-later-step-are-not-it",
+      "describe": "Rule 1 and Part A both ask for one line on why an earlier step and a later step are not the first wrong step.",
+      "run": "grep -c -F 'why an earlier step and a later step are not it' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^2$"
+      },
+      "weight": 1,
+      "hint": "Rule 1 and the Part A paragraph must each ask for the one line."
+    },
+    {
+      "id": "worksheet-part-b-follows-module-8-order",
+      "describe": "Part B names module 8's order: ask whether the action is safe to repeat, then look up first, and asks for one line in the learner's own words.",
+      "run": "grep -c -E '^\\*\\*Part B\\..*safe to repeat.*look up.*own words' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "The Part B paragraph must name module 8's order and ask for one line in the learner's own words."
+    },
+    {
+      "id": "worksheet-part-c-uses-the-form-of-the-lesson",
+      "describe": "Part C asks for one example task in the lesson's form, with 'Task:' and 'A good result:'.",
+      "run": "grep -c -E '^\\*\\*Part C\\..*\"Task:\" and \"A good result:\"' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "The Part C paragraph must ask for the two lines 'Task:' and 'A good result:'."
+    },
+    {
+      "id": "worksheet-has-hints-for-all-four-parts",
+      "describe": "Parts A, B, C and D each carry a hint.",
+      "run": "grep -c -E '^\\*\\*Part [A-D]\\..*\\*\\* Hint: ' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 1,
+      "hint": "Each part heading needs '** Hint: ' after its time, as in the other worksheets."
+    },
+    {
+      "id": "worksheet-says-answers-come-after-the-sheet",
+      "describe": "The page tells the learner not to read the answers before writing the sheet.",
+      "run": "grep -c -F \"Do not read the page's answers, below the parts, before you have written your sheet.\" site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Keep the sentence 'Do not read the page's answers, below the parts, before you have written your sheet.' before part A."
+    },
+    {
+      "id": "worksheet-answers-are-collapsed-after-part-d",
+      "describe": "The page's answers sit in a collapsed details block after part D.",
+      "run": "awk '/^\\*\\*Part D\\./{d=NR} /^<details>/{s=NR} END{print (d>0 && s>d) ? \"after\" : \"before\"}' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^after$"
+      },
+      "weight": 1,
+      "hint": "The <details> block with the page's answers must come after part D."
+    },
+    {
+      "id": "worksheet-answers-cover-parts-a-b-c",
+      "describe": "The page's answers cover parts A, B and C.",
+      "run": "awk '/<summary>The page.s answers/{f=1;next} /<\\/details>/{f=0} f && /^- \\*\\*Part [ABC]:/{n++} END{print n}' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^3$"
+      },
+      "weight": 1,
+      "hint": "The details block needs one bullet for each of parts A, B and C, starting '- **Part X:'."
+    },
+    {
+      "id": "worksheet-part-a-accepts-step-8-only",
+      "describe": "Part A has one defensible first step, 8, and says why steps 4, 7, 9, 10 and 11 are not it.",
+      "run": "grep -c -E '^- \\*\\*Part A: step 8 only\\.\\*\\*.*Step 4 is not accepted.*Step 7 is not accepted.*Step 9 is where.*Step 10 only delivered it.*Step 11 is where it showed' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "The Part A answer must name step 8 only, and say why 4 (Room B was free when listed), 7 (silence is not a statement), 9 (words matched what it was given), 10 (only delivered) and 11 (where it showed) are not the first wrong step."
+    },
+    {
+      "id": "worksheet-part-b-accepts-the-look-up-in-own-words",
+      "describe": "Part B accepts 'the application did not look up the booking before saying ok' in the learner's own words, follows module 8's order, and rejects a missing approval and a missing limit with a reason.",
+      "run": "grep -c -E '^- \\*\\*Part B: the application did not look up the booking before saying ok\\.\\*\\*.*in your own words|^- \\*\\*Part B: the application did not look up the booking before saying ok\\.\\*\\*.*module 8.s order.*Not accepted: a missing approval.*Not accepted: a missing limit' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "The Part B answer must say the application did not look up the booking before saying ok, accept the learner's own words, follow module 8's order, and give a reason for rejecting a missing approval and a missing limit."
+    },
+    {
+      "id": "worksheet-part-c-accepts-any-task-that-meets-rules-3-and-4",
+      "describe": "Part C says any example task that follows rules 3 and 4 is accepted.",
+      "run": "grep -c -F 'Any example task that follows rules 3 and 4 is accepted' site/docs/m12-mlops-llmops-and-agentops/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "The Part C answer must say that any example task following rules 3 and 4 is accepted."
+    },
+    {
+      "id": "worksheet-reading-before-part-a-is-short",
+      "describe": "The reading before the trace (intro and rules) stays under 250 words by wc.",
+      "run": "awk '/^## Optional:/{f=1;next} /^### The trace/{f=0} f' site/docs/m12-mlops-llmops-and-agentops/lab.md | wc -w | awk '{print ($1<250) ? \"short\" : \"long\"}'",
+      "assert": {
+        "matches": "^short$"
+      },
+      "weight": 1,
+      "hint": "Cut words from the intro and rules before the trace, or move them below it."
+    },
+    {
+      "id": "worksheet-lab-terms-are-in-the-lesson",
+      "describe": "Every term the lab takes from the lesson appears in the lesson.",
+      "run": "m=0; for t in 'second look' 'manager at the door' 'trace' 'example task' 'limits' 'record' 'language model' 'door' 'eval'; do grep -q -F \"$t\" site/docs/m12-mlops-llmops-and-agentops/lesson.md || m=$((m+1)); done; echo $m",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "A term used in lab.md is missing from lesson.md; add it to the lesson or rename it in the lab."
+    },
+    {
+      "id": "worksheet-has-no-teardown",
+      "describe": "The paper worksheet has nothing to remove, so no Teardown section.",
+      "run": "grep -c '^## Teardown' site/docs/m12-mlops-llmops-and-agentops/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Remove the Teardown heading; a paper worksheet leaves nothing behind."
+    },
+    {
+      "id": "worksheet-does-not-say-model-answer",
+      "describe": "The page says the page's answers, never model answer, so it is not read as a language model.",
+      "run": "grep -c -i 'model answer' site/docs/m12-mlops-llmops-and-agentops/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Replace 'model answer' with 'the page's answers'."
+    },
+    {
+      "id": "lesson-opens-with-the-last-paragraph-of-module-11",
+      "describe": "The lesson's first paragraph after its title is module 11's closing paragraph, word for word.",
+      "run": "python3 -I -c \"import sys;a=[x for x in open('site/docs/m12-mlops-llmops-and-agentops/lesson.md').read().split('\\n') if x.strip() and not x.startswith(('---','sidebar','title','#','import'))][0];b=open('site/docs/m11-where-machine-learning-fits/lesson.md').read().rstrip().split('\\n')[-1];print('same' if a==b else 'different')\"",
+      "assert": {
+        "matches": "^same$"
+      },
+      "weight": 1,
+      "hint": "Copy the last paragraph of site/docs/m11-where-machine-learning-fits/lesson.md into the lesson as its first paragraph, unchanged."
+    }
+  ]
+}

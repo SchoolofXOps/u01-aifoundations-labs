@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "id": "worksheet-has-no-commands",
+      "describe": "The optional worksheet is paper only. This check confirms the lab page holds no code block.",
+      "run": "grep -c '^```' site/docs/m6-how-ai-agents-work/lab.md || true",
+      "assert": { "contains": "0" },
+      "weight": 1,
+      "hint": "The worksheet must stay free of commands and installs; look for a fenced block in lab.md."
+    },
+    {
+      "id": "worksheet-has-six-parts",
+      "describe": "The worksheet has its six parts, A to F, each in bold at the start of a paragraph.",
+      "run": "grep -c -E '^\\*\\*Part [A-F]\\.' site/docs/m6-how-ai-agents-work/lab.md",
+      "assert": { "contains": "6" },
+      "weight": 1,
+      "hint": "lab.md should have Part A (frame), B (job and goal), C (tools and approvals), D (plan and one failed step), E (the rest of the rows), F (ask ChatGPT for feedback)."
+    },
+    {
+      "id": "worksheet-has-failed-step-and-stop",
+      "describe": "The worked example includes a failed step and a stopping conditions row.",
+      "run": "grep -c -E 'The failed step, in the same example|Stopping conditions' site/docs/m6-how-ai-agents-work/lab.md",
+      "assert": { "matches": "^[1-9]" },
+      "weight": 1,
+      "hint": "The worked example in lab.md needs the failed-step paragraph and a Stopping conditions row."
+    },
+    {
+      "id": "worksheet-teardown-reverses-settings",
+      "describe": "The Teardown tells the learner to put back any setting changed for part F.",
+      "run": "grep -c 'put it back as it was' site/docs/m6-how-ai-agents-work/lab.md",
+      "assert": { "contains": "1" },
+      "weight": 1,
+      "hint": "The Teardown section of lab.md must say to put back any ChatGPT setting that was changed."
+    }
+  ]
+}

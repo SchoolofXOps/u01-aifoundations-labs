@@ -1,0 +1,164 @@
+{
+  "checks": [
+    {
+      "id": "worksheet-has-no-commands",
+      "describe": "The optional worksheet is paper only. The lab page holds no fenced code block.",
+      "run": "grep -c '^```' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "The worksheet must stay free of commands and installs; look for a fenced block in lab.md and remove it."
+    },
+    {
+      "id": "worksheet-has-five-parts",
+      "describe": "The worksheet has its five parts, A to E, each in bold at the start of a paragraph.",
+      "run": "grep -c -E '^\\*\\*Part [A-E]\\.' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md",
+      "assert": {
+        "matches": "^5$"
+      },
+      "weight": 1,
+      "hint": "lab.md needs Part A (choose a task), B (fill in the table), C (run the six tests), D (write the finish line) and E (a second and a third task, optional). Each starts a paragraph with **Part X."
+    },
+    {
+      "id": "worksheet-part-times-add-up",
+      "describe": "The times of parts A to D add up to 19 minutes, which with the 6 minutes of reading is the 25 minutes the page promises.",
+      "run": "grep -o -E '^\\*\\*Part [A-D]\\. [^(]*\\(about [0-9]+ minutes?\\)' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md | grep -o -E '[0-9]+ minutes?' | awk '{s+=$1} END{print s}'",
+      "assert": {
+        "matches": "^19$"
+      },
+      "weight": 1,
+      "hint": "The minutes in the headings of parts A to D must add up to 19 (2, 10, 6 and 1), and the Time line says about 25 including about 6 to read."
+    },
+    {
+      "id": "worksheet-time-line-says-25",
+      "describe": "The Time line says the optional worksheet takes about 25 minutes, including reading.",
+      "run": "grep -c -F 'takes about 25 minutes, including reading: about 6 to read the terms, the example and the tests, 2 for part A, 10 for part B, 6 for part C and 1 for part D' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "Keep the Time line and the part headings in step: 6 + 2 + 10 + 6 + 1 = 25."
+    },
+    {
+      "id": "worksheet-has-six-numbered-tests",
+      "describe": "The page lists six numbered tests that the worked example and the learner's table are run through.",
+      "run": "grep -c -E '^[1-6]\\. ' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md",
+      "assert": {
+        "matches": "^6$"
+      },
+      "weight": 1,
+      "hint": "lab.md needs the six numbered tests (1 to 6) before part A. The terms are bullets, so only the six tests start a line with a number."
+    },
+    {
+      "id": "worksheet-tests-sit-before-the-finish-line",
+      "describe": "The six tests are written before part D, the finish line.",
+      "run": "awk '/^[1-6]\\. /{t=NR} /^\\*\\*Part D\\./{d=NR} END{print (t>0 && d>t) ? \"before\" : \"after\"}' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md",
+      "assert": {
+        "matches": "^before$"
+      },
+      "weight": 1,
+      "hint": "Every instruction for a test must sit before the finish line in part D."
+    },
+    {
+      "id": "worksheet-has-one-worked-example-and-one-empty-table",
+      "describe": "The page has the worked table and an empty table to copy, nine rows each (18 in all).",
+      "run": "grep -c -E '^\\| (Task|What a wrong answer loses|How fast it must be|What data it touches|Size|Who runs it|Needs steps worked out|Needs pictures or sound|Second choice) \\|' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md",
+      "assert": {
+        "matches": "^18$"
+      },
+      "weight": 1,
+      "hint": "Each table needs one row for each of: Task, What a wrong answer loses, How fast it must be, What data it touches, Size, Who runs it, Needs steps worked out, Needs pictures or sound, Second choice. Two tables make 18 rows."
+    },
+    {
+      "id": "worksheet-example-picks",
+      "describe": "The worked pick is a small model that your own company runs, with no steps worked out and no pictures or sound, each with a reason.",
+      "run": "grep -c -E '^\\| (Size \\| Small, because|Who runs it \\| My own company, because|Needs steps worked out \\| No, because|Needs pictures or sound \\| No, because)' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 1,
+      "hint": "Each pick row in the worked example starts with its answer and a reason: Small, because; My own company, because; No, because; No, because."
+    },
+    {
+      "id": "worksheet-example-second-choice-differs-and-keeps-the-rules",
+      "describe": "The worked second choice differs from its pick (a provider, not your own company) and keeps the data rule (the four questions in writing, made-up messages until then) and the speed row.",
+      "run": "grep -c -E '^\\| Second choice \\| Small, from a provider, with no steps worked out and no pictures or sound\\. As a rule of thumb, a small model is the quick kind, and the speed row allows a minute\\. The four questions are answered in writing before any real message is sent, and I use made-up messages until then\\.' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "The worked second choice must differ from the pick in who runs it, meet the speed row, and keep the data rule with made-up messages until the four questions are answered."
+    },
+    {
+      "id": "worksheet-four-questions-match-the-lesson",
+      "describe": "The four questions on the page are the lesson's four questions, word for word.",
+      "run": "grep -c -F 'Is what we send kept, and for how long? Is it used to train models? In which country is it processed? Who can read what was sent and what came back, at the provider and in our own company?' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md",
+      "assert": {
+        "matches": "^1$"
+      },
+      "weight": 1,
+      "hint": "The terms list in lab.md must copy the lesson's four questions exactly, in one line; a paraphrase applies a different rule."
+    },
+    {
+      "id": "lesson-has-the-same-four-questions",
+      "describe": "The lesson has each of the four questions the worksheet copies.",
+      "run": "grep -c -F -e 'Is what we send kept, and for how long?' -e 'Is it used to train models?' -e 'In which country is it processed?' -e 'Who can read what was sent and what came back, at the provider and in our own company?' site/docs/m10-choosing-ai-models-and-model-gateways/lesson.md",
+      "assert": {
+        "matches": "^4$"
+      },
+      "weight": 1,
+      "hint": "The lesson's list of questions and the worksheet's terms must stay word for word the same; change both together."
+    },
+    {
+      "id": "worksheet-not-sure-ask-it-passes-its-tests",
+      "describe": "'Not sure: ask IT' is allowed in the terms, in test 4 and in test 5, so it passes every test it can appear in.",
+      "run": "grep -c -F 'not sure: ask IT' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md",
+      "assert": {
+        "matches": "^[3-9]"
+      },
+      "weight": 1,
+      "hint": "'Not sure: ask IT' must appear as an answer for who runs it in the terms, in test 4 and in test 5."
+    },
+    {
+      "id": "worksheet-open-or-not-is-not-a-row",
+      "describe": "Open or not is a separate question, not a row or a choice of the worksheet; the old three-part kind (where it runs, extras) is gone.",
+      "run": "grep -c -E 'Where it runs|Extras:|Kind of model \\|' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Use the rows Size, Who runs it, Needs steps worked out and Needs pictures or sound, as in the lesson."
+    },
+    {
+      "id": "worksheet-has-no-teardown",
+      "describe": "Nothing is left over after the worksheet, so the page has no Teardown section.",
+      "run": "grep -c '^## Teardown' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "The worksheet installs nothing and switches nothing off, so lab.md should have no Teardown section; remove it."
+    },
+    {
+      "id": "worksheet-has-three-hints-before-the-finish",
+      "describe": "The three hints for parts A, B and C sit at the start of their parts, before the finish line in part D.",
+      "run": "grep -c -E '^\\*\\*Part [ABC]\\..*\\*\\* Hint: ' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md",
+      "assert": {
+        "matches": "^3$"
+      },
+      "weight": 1,
+      "hint": "Parts A, B and C each need a 'Hint:' right after the part's bold heading, not after the last paragraph."
+    },
+    {
+      "id": "worksheet-uses-one-word-for-each-thing",
+      "describe": "The page does not use 'fallback' or 'sheet' on its own: the second choice and the table are the words for them.",
+      "run": "grep -c -i -w -E 'fallback|sheet' site/docs/m10-choosing-ai-models-and-model-gateways/lab.md || true",
+      "assert": {
+        "matches": "^0$"
+      },
+      "weight": 1,
+      "hint": "Use 'second choice' for a fallback and 'table' for a sheet, as the lesson and the rest of the page do."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "id": "worksheet-has-no-commands",
+      "describe": "The optional worksheet is paper only. This check confirms the lab page holds no code block.",
+      "run": "grep -c '^```' site/docs/m5-ai-tools-and-mcp/lab.md || true",
+      "assert": { "contains": "0" },
+      "weight": 1,
+      "hint": "The worksheet must stay free of commands and installs; look for a fenced block in lab.md."
+    },
+    {
+      "id": "worksheet-has-five-parts",
+      "describe": "The worksheet has its five parts, A to E, each in bold at the start of a paragraph.",
+      "run": "grep -c -E '^\\*\\*Part [A-E]\\.' site/docs/m5-ai-tools-and-mcp/lab.md",
+      "assert": { "contains": "5" },
+      "weight": 1,
+      "hint": "lab.md should have Part A (frame), B (choose and fill), C (description), D (walk one call), E (ChatGPT check)."
+    },
+    {
+      "id": "worksheet-teardown-reverses-settings",
+      "describe": "The Teardown tells the learner to put back any setting changed for part E.",
+      "run": "grep -c 'put it back as it was' site/docs/m5-ai-tools-and-mcp/lab.md",
+      "assert": { "contains": "1" },
+      "weight": 1,
+      "hint": "The Teardown section of lab.md must say to put back any ChatGPT setting that was changed."
+    }
+  ]
+}

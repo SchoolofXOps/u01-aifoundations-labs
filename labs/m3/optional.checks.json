@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "id": "worksheet-has-no-commands",
+      "describe": "The optional worksheet is paper only. This check confirms the lab page holds no code block.",
+      "run": "grep -c '^```' site/docs/m3-prompts-and-context-engineering/lab.md || true",
+      "assert": { "contains": "0" },
+      "weight": 1,
+      "hint": "The worksheet must stay free of commands and installs; look for a fenced block in lab.md."
+    },
+    {
+      "id": "template-has-six-boxes",
+      "describe": "The one-page template names all six boxes the learner draws.",
+      "run": "grep -c -E '^\\| (Goal|Context|Constraints|May and may not|What done looks like|If unsure) \\|' site/docs/m3-prompts-and-context-engineering/lab.md",
+      "assert": { "contains": "6" },
+      "weight": 1,
+      "hint": "The template table in lab.md part B should have six rows: Goal, Context, Constraints, May and may not, What done looks like, If unsure."
+    }
+  ]
+}
